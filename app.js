@@ -1,0 +1,6 @@
+const API_URL="http://localhost:3000";let token="";
+const rp=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
+async function login(){const r=await fetch(API_URL+"/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:user.value,password:pass.value})});const d=await r.json();if(!r.ok){msg.textContent=d.message;return}token=d.token;login.classList.add("hidden");dash.classList.remove("hidden");load()}
+async function load(){const d=await (await fetch(API_URL+"/api/rates")).json();buy.value=d.buy_rate;sell.value=d.sell_rate;current.textContent=`Kurs aktif — Beli: ${rp(d.buy_rate)} | Jual: ${rp(d.sell_rate)}`}
+async function save(){const r=await fetch(API_URL+"/api/admin/rates",{method:"PATCH",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({buy_rate:Number(buy.value),sell_rate:Number(sell.value)})});const d=await r.json();saveMsg.textContent=r.ok?"Kurs berhasil diperbarui.":d.message;if(r.ok)load()}
+function logout(){token="";dash.classList.add("hidden");login.classList.remove("hidden");pass.value=""}
